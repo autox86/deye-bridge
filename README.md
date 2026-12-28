@@ -192,11 +192,13 @@ and firmware analysis by privatecoder and on field reports from Deye + Seplos us
 
 **Useful references**
 
-- Seplos BMS + NEEY commissioning guide (German, Google Drive; may require a Google login):
-  https://drive.google.com/file/d/1aT_hnjapGTgIjikW-Zdupoy8csDfB4jm/view?usp=sharing
+- Seplos BMS + NEEY commissioning guide (German, original PDF from Google Drive):
+  https://drive.google.com/file/d/1R3GPPrd4Uo8ahZtXmFiSyRPbvaTbPG5V/view?usp=sharing
   — local copy in this repository:
-  [add. infos/Seplos BMS GuideV2_240928_124454-1.pdf](<add. infos/Seplos BMS GuideV2_240928_124454-1.pdf>)
-  — referenced for the intended intermittent-charging and commissioning settings.
+  [add. infos/Seplos BMS GuideV2.pdf](<add. infos/Seplos BMS GuideV2.pdf>)
+  — referenced for the intended intermittent-charging and commissioning settings. (The later
+  `..._240928_124454-1.pdf` Google Drive re-export has identical text; this repo keeps the
+  original Word-generated PDF with its original metadata.)
 - privatecoder issue comment (soft vs. hard stop summary):
   https://github.com/privatecoder/seplos-mqtt-remote-rs485/issues/18#issuecomment-6082004509
 - privatecoder EMU1101 documentation/analysis repository:
@@ -267,7 +269,7 @@ Deye inverter to tell it how much charging current the **whole battery bank** ma
 This is controlled by **Function switch Group5 bit 1** and parameter **P80 “Interval charge
 capacity”** (BMS default **96 %**). The included commissioning guide recommends **90 %**
 instead of the default 96 % so the battery reaches 100 % only about once per day; adjust
-this value to your battery size (`add. infos/Seplos BMS GuideV2_240928_124454-1.pdf`,
+this value to your battery size (`add. infos/Seplos BMS GuideV2.pdf`,
 point 11).
 
 1. When a pack reaches 100 % (SOC reset via OVP or the 30-minute voltage rule), it enters
@@ -289,7 +291,7 @@ point 11).
 
 ### Commissioning settings from the included Seplos BMS + NEEY guide
 
-The PDF in [`add. infos/Seplos BMS GuideV2_240928_124454-1.pdf`](<add. infos/Seplos BMS GuideV2_240928_124454-1.pdf>)
+The PDF in [`add. infos/Seplos BMS GuideV2.pdf`](<add. infos/Seplos BMS GuideV2.pdf>)
 is a German commissioning guide for a 16S LiFePO4 pack with a Seplos BMS and a NEEY active
 balancer. It is not a firmware changelog, but it documents the intended operating behavior
 that 16.06.05_SP80 / the “MOS off” intermittent-charging setup is expected to implement.
