@@ -89,7 +89,7 @@ If you are new to this topic, these short definitions will help you read the res
 | **Holding register** | A numbered storage location in the inverter/BMS. In this config all Deye Modbus entities use `register_type: holding`. |
 | **`U_WORD` / `S_WORD`** | 16-bit unsigned / signed register value. Filters like `multiply: 0.1` convert the raw integer into the real value (e.g. `1234` → `123.4 V`). |
 | **`U_DWORD_R`** | 32-bit unsigned value spanning two registers, used for large counters such as total kWh. |
-| **CAN** | Another differential bus used between the Deye inverter and the Seplos master for BMS communication. It uses different pins on the same RJ45 connector as the Seplos RS485 bus. **Do not mix CAN and RS485 pins.** |
+| **CAN** | A separate differential bus used directly between the Deye inverter and the Seplos master for BMS communication. It uses different pins (`4/5`) on the same Seplos RJ45 connector as the multi-pack RS485 bus. The ESP32 does **not** read, decode or route CAN; on the bagges board the CAN RJ45 is only a passive pass-through between Deye BMS CAN and Seplos master CAN. **Do not mix CAN and RS485 pins.** |
 | **120 Ω termination** | A resistor at the two physical ends of an RS485 or CAN bus that prevents reflections. For RS485 only the two bus ends should be terminated. |
 | **ESPHome** | The firmware framework used to build this device. The YAML files in this repository describe all sensors, controls and automations. |
 | **Entity** | One exposed value or control in ESPHome/Home Assistant, for example a sensor, a switch or a number. |
@@ -120,7 +120,7 @@ This is why the wiring must be adjusted:
 
 1. The **Deye Modbus RS485** connection stays separate and goes to the ESP32’s **Deye RS485 UART** (`TX GPIO17`, `RX GPIO16`).
 2. The **multi-pack Seplos RS485 bus** is taken from the **RS485 pins of the packs’ CAN RJ45 ports** (pins `1/8`, `2/7`, `3/6`) and goes to the ESP32’s **Seplos RS485 UART** (`TX GPIO27`, `RX GPIO26`).
-3. The **CAN-H/CAN-L pair** (pins `4/5`) keeps being used for the inverter↔BMS CAN communication (if you use CAN between Deye and Seplos). Never connect the RS485 reader to the CAN pair, and never short CAN-H/L together.
+3. The **CAN-H/CAN-L pair** (pins `4/5`) is only used for direct inverter↔BMS CAN communication between the Deye and the Seplos master (if you use CAN). The ESP32 never reads or drives CAN. On the bagges board the “BMS CAN” RJ45 is just a passive bridge/pass-through between the Deye BMS connector and the Seplos master CAN port — nothing more. Never connect the RS485 reader to the CAN pair, and never short CAN-H/L together.
 4. For multi-pack operation, the packs are connected in parallel/daisy-chain on the multi-pack RS485 bus. With the original Seplos patch cables you often need a **modified splitter/Y-cable** at the master pack to separate the two CAN pins (to the inverter) from the three RS485/GND pins (to the first slave/reader). The privatecoder README has detailed examples for one, two, three and more packs.
 5. **Baud rate** is **9600** for multi-pack RS485 operation (a single pack can use 19200 if wired directly to the pack RS485 port, but this repository is configured for multi-pack, so 9600 is used).
 6. Configure each pack’s **DIP switches** to a unique address. In this repo:
@@ -137,10 +137,13 @@ This is why the wiring must be adjusted:
 
 The diagram below is the **wiring sample from privatecoder’s repository**
 ([source](https://github.com/privatecoder/seplos-mqtt-remote-rs485#wiring-sample)). It shows the
-multi-pack wiring with a two-channel RS485 gateway (a Waveshare ESP32-S3-RS485-2CH in the
-drawing); the same bus separation applies to the bagges hardware: Deye Modbus RS485 on one
-channel, the Seplos multi-pack RS485 bus (pins `1/8`, `2/7`, `3/6` of each pack’s CAN RJ45) on
-the other channel, and the CAN pair (`4/5`) kept separate for inverter↔BMS CAN.
+multi-pack wiring with a **two-channel RS485/Modbus gateway** (a Waveshare
+ESP32-S3-RS485-2CH in the drawing). Note: the Waveshare ESP32-S3-RS485-2CH has **two
+RS485/Modbus channels and no CAN interface** — it is used only for (1) Deye Modbus RS485 and
+(2) the Seplos multi-pack RS485 bus (pins `1/8`, `2/7`, `3/6` of each pack’s CAN RJ45). The
+CAN pair (`4/5`) remains a separate direct connection between Deye BMS CAN and the Seplos
+master CAN and is not read by the gateway. The same bus separation applies to the bagges
+hardware.
 
 <p align="center">
   <picture>
@@ -163,6 +166,11 @@ Seplos operation. It applies the same privatecoder findings to the bagges board:
 - **Blue / green** wires: CAN/GND connections; keep CAN-H/CAN-L (`4/5`) separate from the
   RS485 pair (`1/8`, `2/7`).
 
+On the bagges board the **CAN bus RJ45 is only a passive pass-through/bridge** between the
+Deye BMS CAN port and the Seplos master CAN port. It contains no CAN transceiver and is not
+connected to the ESP32; the ESP32 only reads the two RS485 buses (Deye Modbus and Seplos
+multi-pack RS485).
+
 The exact pin assignment and color coding on your board/cables may vary; always verify
 against the CAN-port pinout table above and your bagges PCB revision. Do not connect the
 normal single-pack RS485 port and this multi-pack bus at the same time.
@@ -182,7 +190,7 @@ normal single-pack RS485 port and this multi-pack bus at the same time.
 |---|---|---|
 | Deye Modbus RS485 | Deye BMS/RS485 RJ45 A/B/GND | ESP32 RS485 #1 (`uartdeye`: TX GPIO17, RX GPIO16) |
 | Seplos multi-pack RS485 | Pins `1/8` (B), `2/7` (A), `3/6` (GND) of each Seplos pack’s **CAN RJ45** | ESP32 RS485 #2 (`uartseplos`: TX GPIO27, RX GPIO26) |
-| CAN (optional, inverter↔BMS) | Pins `4/5` of the Seplos CAN RJ45 (CAN-H / CAN-L) | Deye BMS CAN (keep completely separate from the RS485 pair) |
+| CAN (optional, direct inverter↔BMS only) | Pins `4/5` of the Seplos CAN RJ45 (CAN-H / CAN-L) | Deye BMS CAN directly (via bagges CAN pass-through); **not** connected to the ESP32/Waveshare |
 | RS485 termination | 120 Ω at both physical ends of each bus | Deye RS485 bus and Seplos multi-pack RS485 bus separately |
 
 ### Important Deye settings
@@ -207,6 +215,12 @@ The hardware is based on:
 
 It consists of an ESP32 Dev board, two RS485 transceivers, a DC/DC converter and three RJ45 sockets (Deye BMS port, BMS CAN port and BMS RS485 port). Its README explains the board jumpers, power supply options and the original single-pack wiring.
 
+On the bagges board:
+
+- **Deye BMS RJ45 (RJ1)** and **BMS CAN RJ45 (RJ2)** pass the CAN pair straight through as a **passive bridge** (no CAN transceiver on the ESP32 side, no CAN reading by the ESP32).
+- The first RS485 transceiver is used for the Deye BMS/RS485 Modbus link (`GPIO17` TX, `GPIO16` RX).
+- The second RS485 transceiver is used for the Seplos multi-pack RS485 bus (`GPIO27` TX, `GPIO26` RX; in the modified wiring connected to pins `1/8`, `2/7`, `3/6` of the Seplos packs’ CAN RJ45 ports).
+
 For this project, the board is used slightly differently:
 
 - RS485 channel #1 = Deye Modbus (`GPIO17` TX, `GPIO16` RX)
@@ -221,11 +235,17 @@ If you do not want to use the bagges board, you can use a single ESP32 board wit
 - **Waveshare ESP32-S3-RS485-2CH**
   https://www.waveshare.com/esp32-s3-rs485-2ch.htm
 
+> **Important:** The Waveshare ESP32-S3-RS485-2CH has **two RS485/Modbus channels and no CAN
+> bus interface**. It replaces only the two RS485 channels (Deye Modbus + Seplos multi-pack
+> RS485). If you use CAN between Deye and the Seplos master, that CAN link must remain a
+> separate direct cable/connection between Deye BMS CAN and the Seplos master CAN port — the
+> Waveshare does not read or pass CAN.
+
 In that case you have to:
 
 1. Adapt the ESP32 board/framework in `base/esp32dev_idf.yaml` (the repo defaults to classic `esp32dev`; the Waveshare board is ESP32-S3 with ESP-IDF).
 2. Assign the two Waveshare RS485 channels to the two UARTs in `packages/deye_device.yaml` (`uartdeye` and `uartseplos`). Check the Waveshare wiki for the exact TX/RX/DE pins of your revision.
-3. Modify the Seplos cables as **Y-connectors/splitters** so the RS485 pins (`1/8`, `2/7`, `3/6`) of the CAN RJ45 ports are routed to the Seplos RS485 channel while the CAN pair (`4/5`) remains separate for the inverter.
+3. Modify the Seplos cables as **Y-connectors/splitters** so the RS485 pins (`1/8`, `2/7`, `3/6`) of the CAN RJ45 ports are routed to the Seplos RS485 channel. The CAN pair (`4/5`) must be kept separate (direct Deye↔Seplos master CAN if used); the Waveshare has no CAN port.
 4. Check the RS485 termination and common ground. The Waveshare channel should be terminated at the bus end if the ESP32 is one end of the RS485 bus.
 
 ### Termination reminder
