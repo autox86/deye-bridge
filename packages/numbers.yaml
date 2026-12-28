@@ -1,0 +1,510 @@
+number:
+#Changing to 0 or any negative value is only possible with FW<=1135!!
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Maximum_zero_export_power
+    name: "${device_type}-ZeroExport power"
+    address: 104
+    entity_category: config
+    unit_of_measurement: W
+    value_type: S_WORD
+    min_value: -50
+    max_value: 50
+    step: 1
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Maximum_battery_charge_current
+    name: "${device_type}-Maximum battery charge current (max 240A)"
+    address: 108
+    entity_category: config
+    unit_of_measurement: A
+    value_type: U_WORD
+    max_value: 240
+    min_value: 5
+    step: 5
+    mode: box
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Maximum_battery_discharge_current
+    name: "${device_type}-Maximum battery discharge current (max 240A)"
+    address: 109
+    entity_category: config
+    unit_of_measurement: A
+    value_type: U_WORD
+    max_value: 240
+    min_value: 5
+    step: 5
+    mode: box
+    on_value:
+      then:
+        - globals.set:
+            id: helper_discharge_current
+            value: !lambda |-
+              if(x > 5) {
+                return (int)x;
+              } else {
+                return id(helper_discharge_current);
+              }
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Maximum_battery_grid_charge_current
+    name: "${device_type}-Maximum battery_grid charge current (max 150A)"
+    address: 128
+    entity_category: config
+    unit_of_measurement: A
+    value_type: U_WORD
+    min_value: 0
+    max_value: 150
+    step: 5
+    mode: box
+
+  # --- Time Point 1 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_1
+    name: "${device_type}-Time point 1 start"
+    internal: true
+    address: 148
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_1).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_1).state != new_str) id(time_input_1).publish_state(new_str);
+
+  # --- Time Point 2 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_2
+    name: "${device_type}-Time point 2 start"
+    internal: true
+    address: 149
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_2).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_2).state != new_str) id(time_input_2).publish_state(new_str);
+
+  # --- Time Point 3 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_3
+    name: "${device_type}-Time point 3 start"
+    internal: true
+    address: 150
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_3).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_3).state != new_str) id(time_input_3).publish_state(new_str);
+
+  # --- Time Point 4 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_4
+    name: "${device_type}-Time point 4 start"
+    internal: true
+    address: 151
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_4).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_4).state != new_str) id(time_input_4).publish_state(new_str);
+
+  # --- Time Point 5 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_5
+    name: "${device_type}-Time point 5 start"
+    internal: true
+    address: 152
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_5).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_5).state != new_str) id(time_input_5).publish_state(new_str);
+
+  # --- Time Point 6 ---
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_6
+    name: "${device_type}-Time point 6 start"
+    internal: true
+    address: 153
+    entity_category: config
+    value_type: U_WORD
+    min_value: 0
+    max_value: 2359
+    mode: box
+    on_value:
+      then:
+        - lambda: |-
+            int val = id(${device_type}_Time_point_6).state;
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", val / 100, val % 100);
+            std::string new_str = std::string(buf);
+            if (id(time_input_6).state != new_str) id(time_input_6).publish_state(new_str);
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_1_power
+    name: "${device_type}-Time point 1 power"
+    unit_of_measurement: W
+    address: 154
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_2_power
+    name: "${device_type}-Time point 2 power"
+    unit_of_measurement: W
+    address: 155
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_3_power
+    name: "${device_type}-Time point 3 power"
+    unit_of_measurement: W
+    address: 156
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_4_power
+    name: "${device_type}-Time point 4 power"
+    unit_of_measurement: W
+    address: 157
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_5_power
+    name: "${device_type}-Time point 5 power"
+    unit_of_measurement: W
+    address: 158
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_6_power
+    name: "${device_type}-Time point 6 power"
+    unit_of_measurement: W
+    address: 159
+    entity_category: config
+    value_type: U_WORD
+    max_value: 20000
+    min_value: 0
+    step: 500
+    mode: box
+    
+
+#######
+# NEEDED IF YOU USE Lithium or Bat%
+#######    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_1_capacity
+    name: "${device_type}-Time point 1 capacity"
+    unit_of_measurement: "%"
+    address: 166
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_2_capacity
+    name: "${device_type}-Time point 2 capacity"
+    unit_of_measurement: "%"
+    address: 167
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_3_capacity
+    name: "${device_type}-Time point 3 capacity"
+    unit_of_measurement: "%"
+    address: 168
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_4_capacity
+    name: "${device_type}-Time point 4 capacity"
+    unit_of_measurement: "%"
+    address: 169
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_5_capacity
+    name: "${device_type}-Time point 5 capacity"
+    unit_of_measurement: "%"
+    address: 170
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+    
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Time_point_6_capacity
+    name: "${device_type}-Time point 6 capacity"
+    unit_of_measurement: "%"
+    address: 171
+    entity_category: config
+    min_value: 0
+    max_value: 100
+    step: 2
+    value_type: U_WORD
+
+#######
+# NEEDED IF YOU USE BatV%
+#######
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Battery_equalization_voltage
+#    name: "${device_type}-Battery equalization voltage"
+#    address: 99
+#    entity_category: config
+#    unit_of_measurement: V
+#    value_type: U_WORD
+#    max_value: 55.4
+#    min_value: 53.0
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Battery_absorption_voltage
+#    name: "${device_type}-Battery absorption voltage"
+#    address: 100
+#    entity_category: config
+#    unit_of_measurement: V
+#    value_type: U_WORD
+#    max_value: 57.6
+#    min_value: 53.0
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Battery_float_voltage
+#    name: "${device_type}-Battery float voltage"
+#    address: 101
+#    entity_category: config
+#    unit_of_measurement: V
+#    value_type: U_WORD
+#    max_value: 55.4
+#    min_value: 53.0
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_1_volts
+#    name: "${device_type}-Time point 1 volts"
+#    unit_of_measurement: V
+#    address: 160
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD
+#
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_2_volts
+#    name: "${device_type}-Time point 2 volts"
+#    unit_of_measurement: V
+#    address: 161
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD
+#
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_3_volts
+#    name: "${device_type}-Time point 3 volts"
+#    unit_of_measurement: V
+#    address: 162
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD
+#
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_4_volts
+#    name: "${device_type}-Time point 4 volts"
+#    unit_of_measurement: V
+#    address: 163
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD
+#
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_5_volts
+#    name: "${device_type}-Time point 5 volts"
+#    unit_of_measurement: V
+#    address: 164
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD
+#    
+#  - platform: modbus_controller
+#    use_write_multiple: true
+#    modbus_controller_id: ${modbus_controller_id}
+#    id: ${device_type}_Time_point_6_volts
+#    name: "${device_type}-Time point 6 volts"
+#    unit_of_measurement: V
+#    address: 165
+#    entity_category: config
+#    min_value: 38
+#    max_value: 57.6
+#    step: 0.1
+#    mode: box
+#    lambda: "return x * 0.01;"
+#    write_lambda: "return x * 100;"
+#    value_type: U_WORD

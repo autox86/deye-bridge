@@ -1,0 +1,80 @@
+text_sensor:
+#Display GenPort Status
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_GEN_Port_Status
+    bitmask: 0
+    register_type: holding
+    address: 133
+    raw_encode: HEXBYTES
+    name: ${device_type}-GEN Port Status
+    lambda: |-
+      uint16_t value = modbus::helpers::word_from_hex_str(x, 0);
+      switch (value) {
+        case 0: return std::string("GEN Input");
+        case 1: return std::string("SmartLoad Output");
+        case 2: return std::string("Micro INV Input");
+        default: return std::string("----");
+        }
+      return std::string("----");
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_Running_Status
+    bitmask: 0
+    register_type: holding
+    address: 500
+    raw_encode: HEXBYTES
+    name: ${device_type}-Running Status
+    lambda: |-
+      uint16_t value = modbus::helpers::word_from_hex_str(x, 0);
+      switch (value) {
+        case 0: return std::string("standby");
+        case 1: return std::string("selfcheck");
+        case 2: return std::string("normal");
+        case 3: return std::string("alarm");
+        case 4: return std::string("fault");
+        default: return std::string("----");
+      }
+      return x;
+
+  - platform: seplos_bms
+    seplos_bms_id: batterypack0
+    errors:
+      name: "${batterypack0} errors"
+    warning:
+      name: "${batterypack0} warning"
+    protection:
+      name: "${batterypack0} protection"
+    system_fault:
+      name: "${batterypack0} system fault"
+
+  - platform: seplos_bms
+    seplos_bms_id: batterypack1
+    errors:
+      name: "${batterypack1} errors"
+    warning:
+      name: "${batterypack1} warning"
+    protection:
+      name: "${batterypack1} protection"
+    system_fault:
+      name: "${batterypack1} system fault"
+
+#  - platform: modbus_controller
+#    modbus_controller_id: ${modbus_controller_id}
+#    name: "${device_type}-system time"
+#    id: ${device_type}_system_time
+#    register_type: holding
+#    address: 62
+#    register_count: 3
+#    response_size: 6
+#    lambda: |-
+#      int jahr = (int)data[item->offset]+2000;
+#      int monat = (int)data[item->offset + 1];
+#      int tag = (int)data[item->offset + 2];
+#      int stunde = (int)data[item->offset + 3];
+#      int minute = (int)data[item->offset + 4];
+#      int sekunde = (int)data[item->offset + 5];
+#      char buffer[20];
+#      sprintf(buffer, "%d-%d-%d %d:%d:%d", jahr, monat, tag, stunde, minute, sekunde);
+#      return {buffer};

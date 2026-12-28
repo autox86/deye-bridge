@@ -1,0 +1,32 @@
+substitutions:
+  friendly_name: Deye-Bridge
+  area: "Keller"
+  serial_nr: "deye-bridge-001"
+  device_name: deye-bridge
+  device_type: Deye
+  device_description: "Esphome component for Deye sun-12k-sg04lp3"
+  batterypack0: Amy-Bat
+  batterypack1: Eel-Bat
+  modbus_update_interval: "10s"
+  #settings_skipped_updates: "10"
+  modbus_turnaround_time: "100ms"
+  modbus_controller_id: sun12k
+  external_components_source: github://autox86/esphome-seplos-bms@main
+  #external_components_source: github://syssi/esphome-seplos-bms@main # upstream
+
+  #domain: domain_local / domain_iot / domain_pidri
+  domain: !secret domain_iot
+  wifi_address: ${device_name}${domain}
+
+packages:
+  base: !include base/esp32dev_idf.yaml
+  device: !include packages/deye_device.yaml
+  binary_sensors: !include packages/binary_sensors.yaml
+  numbers: !include packages/numbers.yaml
+  scripts: !include packages/scripts.yaml
+  selects: !include packages/selects.yaml
+  sensors: !include packages/sensors.yaml
+  switches: !include packages/switches.yaml
+  text_sensors: !include packages/text_sensors.yaml
+  texts: !include packages/texts.yaml
+  time: !include packages/time.yaml

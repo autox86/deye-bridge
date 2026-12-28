@@ -1,0 +1,40 @@
+script:
+  - id: update_time_register
+    parameters:
+      time_str: string
+      point_index: int
+    then:
+      - lambda: |-
+          int h, m;
+          if (sscanf(time_str.c_str(), "%d:%d", &h, &m) == 2) {
+            int val = (h * 100) + m;
+
+            if (point_index == 1) {
+              auto call = id(${device_type}_Time_point_1).make_call();
+              call.set_value(val);
+              call.perform();
+            } else if (point_index == 2) {
+              auto call = id(${device_type}_Time_point_2).make_call();
+              call.set_value(val);
+              call.perform();
+            } else if (point_index == 3) {
+              auto call = id(${device_type}_Time_point_3).make_call();
+              call.set_value(val);
+              call.perform();
+            } else if (point_index == 4) {
+              auto call = id(${device_type}_Time_point_4).make_call();
+              call.set_value(val);
+              call.perform();
+            } else if (point_index == 5) {
+              auto call = id(${device_type}_Time_point_5).make_call();
+              call.set_value(val);
+              call.perform();
+            } else if (point_index == 6) {
+              auto call = id(${device_type}_Time_point_6).make_call();
+              call.set_value(val);
+              call.perform();
+            }
+            ESP_LOGI("Timer", "Zeitpunkt %d auf %d gesetzt", point_index, val);
+          } else {
+            ESP_LOGW("Timer", "Ungültiges Zeitformat: %s", time_str.c_str());
+          }

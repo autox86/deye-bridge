@@ -1,0 +1,78 @@
+text:
+  - platform: template
+    name: "Timer: Startzeit 1"
+    id: time_input_1
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 1
+
+  - platform: template
+    name: "Timer: Startzeit 2"
+    id: time_input_2
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 2
+
+  - platform: template
+    name: "Timer: Startzeit 3"
+    id: time_input_3
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 3
+
+  - platform: template
+    name: "Timer: Startzeit 4"
+    id: time_input_4
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 4
+
+  - platform: template
+    name: "Timer: Startzeit 5"
+    id: time_input_5
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 5
+
+  - platform: template
+    name: "Timer: Startzeit 6"
+    id: time_input_6
+    mode: text
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        - script.execute:
+            id: update_time_register
+            time_str: !lambda 'return x;'
+            point_index: 6

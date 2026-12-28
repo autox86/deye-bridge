@@ -1,0 +1,68 @@
+globals:
+  - id: helper_discharge_current
+    type: int
+    restore_value: yes
+    initial_value: '100'
+  - id: max_soc
+    type: float
+    restore_value: yes
+    initial_value: '0.0'
+  - id: target_soc
+    type: float
+    restore_value: yes
+    initial_value: '30.0'
+
+external_components:
+  - source: ${external_components_source}
+    refresh: 0s
+
+uart:
+  - id: uartseplos
+    rx_buffer_size: 384
+    tx_pin: 27
+    rx_pin: 26
+    baud_rate: 9600
+  - id: uartdeye
+    tx_pin: 17
+    rx_pin: 16
+    baud_rate: 9600
+
+modbus:
+  id: modbus1
+  uart_id: uartdeye
+  turnaround_time: ${modbus_turnaround_time}
+
+modbus_controller:
+  - id: ${modbus_controller_id}
+    address: 0x01
+    modbus_id: modbus1
+    setup_priority: -10
+    update_interval: ${modbus_update_interval}
+  - id: ${modbus_controller_id}_slow
+    address: 0x01
+    modbus_id: modbus1
+    setup_priority: -10
+    update_interval: 50s
+
+#MultiPack Seplos 10E Config - https://github.com/syssi/esphome-seplos-bms/issues/116#issuecomment-2529125474
+seplos_bms:
+  - id: batterypack0
+      # Dip switch configuration of the master / address 0x00
+      #  8    7    6    5    4    3   2    1
+      # off, off, off, on, off, off, off, off
+    address: 0x00
+    protocol_version: 0x20
+    seplos_modbus_id: modbus0
+    update_interval: 10s
+  - id: batterypack1
+      #  8    7    6    5    4    3   2    1
+        # off, off, off, off, off, off, off, on
+    address: 0x01
+    protocol_version: 0x20
+    seplos_modbus_id: modbus0
+    update_interval: 10s
+
+seplos_modbus:
+  id: modbus0
+  uart_id: uartseplos
+  rx_timeout: 150ms

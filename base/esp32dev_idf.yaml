@@ -1,0 +1,331 @@
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  area: ${area}
+  comment: "SN ${serial_nr}"
+  includes:
+    #script to clear the wifi override in NVS, so that the device can connect to a new network
+    - deye-bridge/base/nvs_clear.h
+  on_boot:
+    priority: 240   # nach WiFi-Setup (250), vor safe_mode (200)
+    then:
+      - if:
+          condition:
+            lambda: "return id(g_portal_boot);"
+          then:
+            - globals.set:
+                id: g_portal_boot
+                value: "false"
+            - lambda: |-
+                auto *wifi = wifi::global_wifi_component;
+                wifi->disable();
+                const bool cleared = dualr3_clear_wifi_override();
+                wifi->clear_sta();
+                wifi->enable();
+                ESP_LOGW("dualr3", "Portal-Boot: Override %s, starte AP + Captive Portal",
+                         cleared ? "geloescht" : "nicht gefunden");
+            - script.execute: script_portal_timeout
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+    version: recommended
+    # platform_version: "6.3.2"
+
+# In Safe mode the device is limited to: serial Logs, wifi and ota (ESPHome-OTA Port 3232)
+# No WebServer! Flash the device from ESPHome-OTA or Serial. After 5 min the device will reboot automatically.
+# Flash by Ota only by cli e.g.: esphome upload --device 192.168.6.40 coverbath.yaml
+safe_mode:
+
+globals:
+  - id: g_portal_boot
+    type: bool
+    restore_value: true
+    storage: flash
+    initial_value: "false"
+  - id: g_factory_reset_armed
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+# https://esphome.io/components/esphome.html#adjusting-flash-writes
+preferences:
+  #setting interval to 15 minutes since this defines writing to flash
+  #Created a specific save script that is executed for things that need
+  #to save more quickly.
+  flash_write_interval: 15min
+
+#Logger must be at least debug (default)
+debug:
+
+logger:
+  level: DEBUG
+  #hardware_uart: UART0
+  #baud_rate: 0
+  #enable for serial debugging
+  #baud_rate: 115200
+
+#Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+    encryption:
+    #password: !secret ota_pass
+    on_error:
+      - button.press: restart_button
+  - platform: web_server
+    id: ota_web_server
+    on_error:
+      - button.press: restart_button
+
+wifi:
+  #https://esphome.io/components/wifi.html#power-save-mode
+  power_save_mode: none
+  #No reboot if Wifi is missing - can require full reboot when wifi is back
+  reboot_timeout: 0s
+  domain: ${domain}
+  use_address: ${wifi_address}
+  networks:
+    - ssid: !secret wifi_autox
+      password: !secret wifi_autox_pass
+    - ssid: !secret wifi_eg
+      password: !secret wifi_eg_pass
+    
+    #https://esphome.io/components/wifi.html#connecting-to-multiple-networks
+    #Using a Rescue Network, so you can span a AP with your mobile and ESP is connecting to the same
+    # SSID: rescue
+    - ssid: !secret wifi_rescue
+      password: !secret wifi_rescue_pass
+  ap:
+    ssid: "${device_name}-ap"
+    password: !secret wifi_ap_pass
+    #Portal and AP will be started after 5 minutes if no WiFi connection is established
+    ap_timeout: 5min
+
+captive_portal:
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+# ==========================================================
+# WebServer
+# ==========================================================
+
+web_server:
+  port: 80
+  version: 3
+  local: false
+  ota: false
+  js_url: ""
+  js_include: deye-bridge/base/www_v3_patched.js
+  sorting_groups:
+    - id: grp_status
+      name: "Status"
+      sorting_weight: 40
+    - id: grp_control
+      name: "Steuerung"
+      sorting_weight: 50
+    - id: grp_sensors
+      name: "Sensoren"
+      sorting_weight: 60
+    - id: grp_timer
+      name: "Timer"
+      sorting_weight: 80
+    - id: grp_error
+      name: "Fehler/Status"
+      sorting_weight: 90
+    - id: grp_config
+      name: "Konfiguration"
+      sorting_weight: 100
+    - id: grp_system
+      name: "System"
+      sorting_weight: 120
+    - id: grp_debug
+      name: "Diagnostik + Testing only (Gefährlich kaum Sicherheiten!)"
+      sorting_weight: 140
+
+script:
+  - id: script_factory_reset_arm
+    mode: restart
+    then:
+      - delay: 10s
+      - globals.set:
+          id: g_factory_reset_armed
+          value: "false"
+      - logger.log:
+          level: INFO
+          tag: "factory_reset"
+          format: "Factory-Reset-Bestätigung abgelaufen"
+
+  - id: script_portal_timeout
+    mode: restart
+    then:
+      - delay: 10min
+      - lambda: |-
+          auto *wifi = wifi::global_wifi_component;
+          if (!wifi->is_connected()) {
+            ESP_LOGW("portal", "Portal-Timeout: 10 min ohne WiFi-Verbindung - Neustart");
+            esphome::App.safe_reboot();
+          } else {
+            ESP_LOGI("portal", "Portal-Timeout: WiFi verbunden, kein Neustart");
+          }
+
+button:
+  - platform: restart
+    id: restart_button
+    name: "Neustart"
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: diagnostic
+    icon: "mdi:restart"
+
+  - platform: safe_mode
+    id: btn_safe_mode
+    #internal: true
+    disabled_by_default: true
+    name: "Safe Mode starten"
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: config
+    icon: "mdi:alert-circle"
+
+  - platform: template
+    id: btn_portal_boot
+    #internal: true
+    disabled_by_default: true
+    name: "Captive Portal (AP) starten"
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: config
+    icon: "mdi:access-point-network"
+    on_press:
+      - globals.set:
+          id: g_portal_boot
+          value: "true"
+      - delay: 1s
+      - logger.log:
+          level: WARN
+          tag: "${device_name}"
+          format: "Portal-Boot angefordert: Neustart in AP + Captive Portal"
+      - button.press: restart_button
+
+  - platform: factory_reset
+    id: btn_factory_reset_apply
+    internal: true
+
+  - platform: template
+    id: btn_factory_reset_confirm
+    disabled_by_default: true
+    name: "Dynamische Config löschen"
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: config
+    #internal: true
+    icon: "mdi:delete-alert"
+    on_press:
+      - if:
+          condition:
+            lambda: "return id(g_factory_reset_armed);"
+          then:
+            - script.stop: script_factory_reset_arm
+            - globals.set:
+                id: g_factory_reset_armed
+                value: "false"
+            - logger.log:
+                level: WARN
+                tag: "factory_reset"
+                format: "Factory Reset bestätigt: lösche NVS und starte neu"
+            - button.press: btn_factory_reset_apply
+          else:
+            - globals.set:
+                id: g_factory_reset_armed
+                value: "true"
+            - script.execute: script_factory_reset_arm
+            - logger.log:
+                level: WARN
+                tag: "factory_reset"
+                format: "Factory Reset scharf: innerhalb von 10s erneut drücken"
+sensor:
+  - platform: debug
+    free:
+      name: "Free Heap"
+      id: free_heap
+      web_server:
+        sorting_group_id: grp_system
+      icon: "mdi:memory"
+      unit_of_measurement: "kB"
+      accuracy_decimals: 2
+      filters:
+        - multiply: 0.0009765625
+
+  - platform: uptime
+    id: uptime_raw
+    web_server:
+      sorting_group_id: grp_system
+    name: "Uptime (Sekunden)"
+    icon: "mdi:clock-start"
+    update_interval: 30s
+    entity_category: diagnostic
+
+  - platform: wifi_signal
+    name: "WiFi Signal ${friendly_name}"
+    icon: mdi:signal-variant
+    entity_category: diagnostic
+    update_interval: 600s
+    web_server:
+      sorting_group_id: grp_system
+
+text_sensor:
+  - platform: uptime
+    id: uptime_text
+    name: "Uptime"
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: diagnostic
+    icon: mdi:clock-start
+    update_interval: 30s
+    format:
+      days: "d"
+      hours: "h"
+      minutes: "m"
+      seconds: "s"
+      separator: " "
+  
+  - platform: wifi_info
+    ip_address:
+      name: "IP Addresse"
+      icon: mdi:ip
+      web_server:
+        sorting_group_id: grp_system
+    ssid:
+      name: "SSID"
+      icon: mdi:access-point-network
+      web_server:
+        sorting_group_id: grp_system
+    mac_address:
+      name: "MAC"
+      icon: mdi:folder-key-network
+      web_server:
+        sorting_group_id: grp_system
+
+  - platform: debug
+    reset_reason:
+      name: "Reboot-Grund"
+      icon: mdi:restart-alert
+      web_server:
+        sorting_group_id: grp_system
+
+  - platform: version
+    name: "ESPHome Version"
+    hide_timestamp: true
+    icon: mdi:information-outline
+    web_server:
+      sorting_group_id: grp_system
+    entity_category: diagnostic

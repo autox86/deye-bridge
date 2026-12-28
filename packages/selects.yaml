@@ -1,0 +1,75 @@
+select:
+#Change GenPort Modus
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    id: ${device_type}_GEN_Port_Modus
+    name: "${device_type} GEN Port Modus"
+    address: 133
+    value_type: U_WORD
+    optimistic: true
+    entity_category: config
+    use_write_multiple: true
+    optionsmap:
+      "GEN Input": 0
+      "SmartLoad Output": 1
+      "Micro INV Input": 2
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Energy priority
+    address: 141
+    value_type: U_WORD
+    entity_category: config
+    optionsmap:
+      "Battery first": 0
+      "Load first": 1
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Limit control mode"
+    address: 142
+    value_type: U_WORD
+    entity_category: config
+    optionsmap:
+      "Selling first": 0
+      "Zero export to load": 1
+      "Zero export to CT": 2
+
+#E-Car implementation - Stopp discharging the battery while E-Car is charging.
+  - platform: template
+    name: BatteryMode
+    id: batterymode
+    options:
+      - "Normal"
+      - "Hold"
+      - "Charge"
+    initial_option: "Normal"
+    optimistic: true
+    entity_category: config
+    on_value:
+      then:
+        # Add delay to avoid bus contention
+        - delay: 200ms
+        - number.set:
+            id: ${device_type}_Maximum_battery_discharge_current
+            value: !lambda |-
+              if (id(batterymode).current_option() == "Normal") {
+                ESP_LOGI("Battery Mode", "Mode: %s with current of: %dA", "Normal", abs(id(helper_discharge_current)));
+                return abs(id(helper_discharge_current));
+              } else if (id(batterymode).current_option() == "Hold") {
+                ESP_LOGI("Battery Mode", "Mode: %s with current of: %dA", "Hold", 5);
+                return 5;
+              } else if (id(batterymode).current_option() == "Charge") {
+                ESP_LOGW("Battery Mode", "Mode Charge not implemented - using Hold (5A)");
+                return 5;
+              }
+              return 5;
+        # Add verification after write
+        - delay: 500ms
+        - lambda: |-
+            ESP_LOGI("Battery Mode", "Current discharge setting: %.0fA", id(${device_type}_Maximum_battery_discharge_current).state);
+# curl -X POST -d "" "http://esp32-sandbox.local/select/batterymode/set?option=Hold"
+
+

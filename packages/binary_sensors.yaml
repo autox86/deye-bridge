@@ -1,0 +1,90 @@
+binary_sensor:
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-AC INV relay # bit 0
+    id: ${device_type}_AC_INV_relay
+    register_type: holding
+    address: 552
+    bitmask: 0x1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-AC Load relay Reserved # bit 1
+    id: ${device_type}_AC_Load_relay_Reserved
+    register_type: holding
+    address: 552
+    bitmask: 0x2
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-AC grid relay # bit 2
+    id: ${device_type}_AC_grid_relay
+    register_type: holding
+    address: 552
+    bitmask: 0x4
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-AC Generator relay # bit 3
+    id: ${device_type}_AC_Generator_relay
+    register_type: holding
+    address: 552
+    bitmask: 0x8
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: '${device_type}-Turn off⁄on status'   #The lower 4 bits represent the switch signal
+    id: ${device_type}_Turn_off_on_status
+    register_type: holding
+    address: 551
+    bitmask: 0x1
+
+  - platform: seplos_bms
+    seplos_bms_id: batterypack0
+    online_status:
+      name: "${batterypack0} online status"
+    charging:
+      name: "${batterypack0} charging"
+    discharging:
+      name: "${batterypack0} discharging"
+    warning:
+      name: "${batterypack0} warning"
+    protection:
+      name: "${batterypack0} protection"
+    system_fault:
+      name: "${batterypack0} system fault"
+    voltage_protection:
+      name: "${batterypack0} voltage protection"
+    temperature_protection:
+      name: "${batterypack0} temperature protection"
+    current_protection:
+      name: "${batterypack0} current protection"
+    soc_protection:
+      name: "${batterypack0} soc protection"
+    balancing:
+      name: "${batterypack0} balancing"
+
+  - platform: seplos_bms
+    seplos_bms_id: batterypack1
+    online_status:
+      name: "${batterypack1} online status"
+    charging:
+      name: "${batterypack1} charging"
+    discharging:
+      name: "${batterypack1} discharging"
+    warning:
+      name: "${batterypack1} warning"
+    protection:
+      name: "${batterypack1} protection"
+    system_fault:
+      name: "${batterypack1} system fault"
+    voltage_protection:
+      name: "${batterypack1} voltage protection"
+    temperature_protection:
+      name: "${batterypack1} temperature protection"
+    current_protection:
+      name: "${batterypack1} current protection"
+    soc_protection:
+      name: "${batterypack1} soc protection"
+    balancing:
+      name: "${batterypack1} balancing"

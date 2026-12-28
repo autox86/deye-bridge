@@ -1,0 +1,885 @@
+sensor:
+  - platform: template
+    name: "Today Max SoC"
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    id: max_soc_sensor
+    lambda: |-
+      return id(max_soc);
+  - platform: template
+    name: "Target SoC"
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    id: target_soc_sensor
+    lambda: |-
+      return id(target_soc);
+
+  - platform: template
+    name: "${device_type}-PV Total Power"
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    lambda: |-
+      return (int)((id(${device_type}_PV1_Power).state + id(${device_type}_PV2_Power).state));
+    update_interval: 5s
+  - platform: modbus_controller #${device_type}-køleplade temeratur
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Heat sink temperature"
+    id: ${device_type}_koleplade_temeratur
+    register_type: holding
+    address: 541
+    unit_of_measurement: "°C"
+    value_type: S_WORD
+    accuracy_decimals: 2
+    filters:
+      - offset: -1000
+      - multiply:  0.1
+
+  - platform: modbus_controller #${device_type}-load frequency
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-load frequency"
+    id: ${device_type}_load_frequency
+    register_type: holding
+    address: 655
+    unit_of_measurement: "Hz"
+    state_class: "measurement"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+    value_type: U_WORD
+
+  - platform: modbus_controller #${device_type}-inverter-frequency
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-inverter-frequency"
+    id: ${device_type}_inverter_frequency
+    register_type: holding
+    address: 638
+    unit_of_measurement: "Hz"
+    state_class: "measurement"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV1 Power"
+    id: ${device_type}_PV1_Power
+    register_type: holding
+    address: 672
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV2 Power"
+    id: ${device_type}_PV2_Power
+    register_type: holding
+    address: 673
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV1 Voltage"
+    id: ${device_type}_PV1_Voltage
+    register_type: holding
+    address: 676
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV2 Voltage"
+    id: ${device_type}_PV2_Voltage
+    register_type: holding
+    address: 678
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV1 Current"
+    id: ${device_type}_PV1_Current
+    register_type: holding
+    address: 677
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-PV2 Current"
+    id: ${device_type}_PV2_Current
+    register_type: holding
+    address: 679
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Daily Production"
+    id: ${device_type}_Daily_Production
+    register_type: holding
+    address: 529
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Total PV Production"  #Cumulative Production 
+    id: ${device_type}_Total_PV_Production
+    register_type: holding
+    address: 534
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_DWORD_R
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Total Grid Power"   # Grid side total power
+    id: ${device_type}_Total_Grid_Power
+    register_type: holding
+    address: 625
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Daily Energy Bought"
+    id: ${device_type}_Daily_Energy_Bought
+    register_type: holding
+    address: 520
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Daily Energy Sold"
+    id: ${device_type}_Daily_Energy_Sold
+    register_type: holding
+    address: 521
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Total Energy Bought"
+    id: ${device_type}_Total_Energy_Bought
+    register_type: holding
+    address: 522
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Total Energy Sold"
+    id: ${device_type}_Total_Energy_Sold
+    register_type: holding
+    address: 524
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller #Total Consumption
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Total Consumption"
+    id: ${device_type}_Total_Consumption
+    register_type: holding
+    address: 527
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 2
+    value_type: U_DWORD_R
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-active power generation of today"
+    id: ${device_type}_active_power_generation_of_today
+    register_type: holding
+    address: 502
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: S_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Current L1"
+    id: ${device_type}_Grid_Current_L1
+    register_type: holding
+    address: 630
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.01
+    value_type: S_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Current L2"
+    id: ${device_type}_Grid_Current_L2
+    register_type: holding
+    address: 631
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.01
+    value_type: S_WORD   
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Current L3"
+    id: ${device_type}_Grid_Current_L3
+    register_type: holding
+    address: 632
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.01
+    value_type: S_WORD   
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Voltage L1"
+    id: ${device_type}_Grid_Voltage_L1
+    register_type: holding
+    address: 598
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD     
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Voltage L2"
+    id: ${device_type}_Grid_Voltage_L2
+    register_type: holding
+    address: 599
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD     
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Grid Voltage L3"
+    id: ${device_type}_Grid_Voltage_L3
+    register_type: holding
+    address: 600
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+    value_type: U_WORD  
+
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Internal CT L1 Power"
+    id: ${device_type}_Internal_CT_L1_Power
+    register_type: holding
+    address: 604
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Internal CT L2 Power"
+    id: ${device_type}_Internal_CT_L2_Power
+    register_type: holding
+    address: 605
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Internal CT L3 Power"
+    id: ${device_type}_Internal_CT_L3_Power
+    register_type: holding
+    address: 606
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD  
+
+  - platform: modbus_controller  # Grid internal - total active power
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Internal total Power" 
+    id: ${device_type}_Internal_total_Power
+    register_type: holding
+    address: 607
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD   
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-External CT L1 Power"
+    id: ${device_type}_External_CT_L1_Power
+    register_type: holding
+    address: 616
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-External CT L2 Power"
+    id: ${device_type}_External_CT_L2_Power
+    register_type: holding
+    address: 617
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD  
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-External CT L3 Power"
+    id: ${device_type}_External_CT_L3_Power
+    register_type: holding
+    address: 618
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD     
+
+  - platform: modbus_controller  
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Out-of-grid–total power"
+    id: ${device_type}_out_of_grid_total_power
+    register_type: holding
+    address: 619
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD
+    
+  - platform: modbus_controller # Load totalpower
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Load totalpower" 
+    id: ${device_type}_Load_totalpower
+    register_type: holding
+    address: 653
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Warning1"
+    id:  ${device_type}_Warning1
+    register_type: holding
+    address: 553
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Warning2"
+    id:  ${device_type}_Warning2
+    register_type: holding
+    address: 554
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Warning3"
+    id:  ${device_type}_Warning3
+    register_type: holding
+    address: 555
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Error1"
+    id:  ${device_type}_Error1
+    register_type: holding
+    address: 556
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Error2"
+    id:  ${device_type}_Error2
+    register_type: holding
+    address: 557
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Error3"
+    id:  ${device_type}_Error3
+    register_type: holding
+    address: 558
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Failure status of communication board"
+    id:  ${device_type}_Failure_status_of_communication_board
+    register_type: holding
+    address: 548
+    accuracy_decimals: 0
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Minimum insulation impedance"
+    id:  ${device_type}_Minimum_insulation_impedance
+    register_type: holding
+    unit_of_measurement: "kΩ"
+    state_class: "measurement"
+    address: 65
+    accuracy_decimals: 0
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  # Batterie
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Today charge of the battery"
+    id:  ${device_type}_Today_charge_of_the_battery
+    register_type: holding
+    address: 514
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Today discharge of the battery"
+    id:  ${device_type}_Today_discharge_of_the_battery
+    register_type: holding
+    address: 515
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_WORD
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}_slow
+    name: "${device_type}-Total charge of the battery"
+    id:  ${device_type}_battery_total_charge
+    register_type: holding
+    address: 516
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_DWORD_R
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}_slow
+    name: "${device_type}-Total discharge of the battery"
+    id:  ${device_type}_battery_total_discharge
+    register_type: holding
+    address: 518
+    unit_of_measurement: "kWh"
+    state_class: "total_increasing"
+    device_class: energy
+    accuracy_decimals: 1
+    value_type: U_DWORD_R 
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-battery temperature"
+    id:  ${device_type}_battery_temperature
+    register_type: holding
+    address: 586
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    value_type: U_WORD 
+    filters:
+      - offset: -1000
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-battery voltage"
+    id: ${device_type}_battery_voltage
+    register_type: holding
+    address: 587
+    unit_of_measurement: "V"
+    state_class: "measurement"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+    value_type: U_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-battery capacity"
+    id: ${device_type}_battery_capacity
+    register_type: holding
+    address: 588
+    unit_of_measurement: "%"
+    state_class: "measurement"
+    accuracy_decimals: 1
+    value_type: U_WORD
+    on_value:
+      then:
+        - lambda: |-
+            if (id(batterylife_enabled).state) {
+              if (id(${device_type}_battery_capacity).state > id(max_soc)) {
+                id(max_soc) = id(${device_type}_battery_capacity).state;
+              }
+            }
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Battery output power"
+    id: ${device_type}_Battery_output_power
+    register_type: holding
+    address: 590
+    unit_of_measurement: "W"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: S_WORD 
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-Battery output current"
+    id: ${device_type}_Battery_output_current
+    register_type: holding
+    address: 591
+    unit_of_measurement: "A"
+    state_class: "measurement"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+    value_type: S_WORD
+
+  - platform: modbus_controller
+    modbus_controller_id: ${modbus_controller_id}
+    name: "${device_type}-The corrected capacity of the battery"
+    id: ${device_type}_The_corrected_capacity_of_the_battery
+    register_type: holding
+    address: 592
+    unit_of_measurement: "Ah"
+    state_class: "measurement"
+    accuracy_decimals: 0
+    value_type: U_WORD
+    
+  - platform: seplos_bms
+    seplos_bms_id: batterypack0
+    min_cell_voltage:
+      name: "${batterypack0} min cell voltage"
+    max_cell_voltage:
+      name: "${batterypack0} max cell voltage"
+    min_voltage_cell:
+      name: "${batterypack0} min voltage cell"
+    max_voltage_cell:
+      name: "${batterypack0} max voltage cell"
+    delta_cell_voltage:
+      name: "${batterypack0} delta cell voltage"
+    average_cell_voltage:
+      name: "${batterypack0} average cell voltage"
+    cell_voltage_1:
+      name: "${batterypack0} cell voltage 1"
+    cell_voltage_2:
+      name: "${batterypack0} cell voltage 2"
+    cell_voltage_3:
+      name: "${batterypack0} cell voltage 3"
+    cell_voltage_4:
+      name: "${batterypack0} cell voltage 4"
+    cell_voltage_5:
+      name: "${batterypack0} cell voltage 5"
+    cell_voltage_6:
+      name: "${batterypack0} cell voltage 6"
+    cell_voltage_7:
+      name: "${batterypack0} cell voltage 7"
+    cell_voltage_8:
+      name: "${batterypack0} cell voltage 8"
+    cell_voltage_9:
+      name: "${batterypack0} cell voltage 9"
+    cell_voltage_10:
+      name: "${batterypack0} cell voltage 10"
+    cell_voltage_11:
+      name: "${batterypack0} cell voltage 11"
+    cell_voltage_12:
+      name: "${batterypack0} cell voltage 12"
+    cell_voltage_13:
+      name: "${batterypack0} cell voltage 13"
+    cell_voltage_14:
+      name: "${batterypack0} cell voltage 14"
+    cell_voltage_15:
+      name: "${batterypack0} cell voltage 15"
+    cell_voltage_16:
+      name: "${batterypack0} cell voltage 16"
+    temperature_1:
+      name: "${batterypack0} temperature 1"
+    temperature_2:
+      name: "${batterypack0} temperature 2"
+    temperature_3:
+      name: "${batterypack0} temperature 3"
+    temperature_4:
+      name: "${batterypack0} temperature 4"
+    temperature_5:
+      name: "${batterypack0} environment temperature"
+    temperature_6:
+      name: "${batterypack0} mosfet temperature"
+    total_voltage:
+      name: "${batterypack0} total voltage"
+    current:
+      name: "${batterypack0} current"
+    power:
+      name: "${batterypack0} power"
+    charging_power:
+      name: "${batterypack0} charging power"
+    discharging_power:
+      name: "${batterypack0} discharging power"
+    residual_capacity:
+      name: "${batterypack0} residual capacity"
+    battery_capacity:
+      name: "${batterypack0} battery capacity"
+    rated_capacity:
+      name: "${batterypack0} rated capacity"
+    state_of_charge:
+      name: "${batterypack0} state of charge"
+    charging_cycles:
+      name: "${batterypack0} charging cycles"
+    state_of_health:
+      name: "${batterypack0} state of health"
+    port_voltage:
+      name: "${batterypack0} port voltage"
+    alarm_event1_bitmask:
+      name: "${batterypack0} alarm event 1 bitmask"
+      disabled_by_default: true
+    alarm_event2_bitmask:
+      name: "${batterypack0} alarm event 2 bitmask"
+      disabled_by_default: true
+    alarm_event3_bitmask:
+      name: "${batterypack0} alarm event 3 bitmask"
+      disabled_by_default: true
+    alarm_event4_bitmask:
+      name: "${batterypack0} alarm event 4 bitmask"
+      disabled_by_default: true
+    alarm_event5_bitmask:
+      name: "${batterypack0} alarm event 5 bitmask"
+      disabled_by_default: true
+    alarm_event6_bitmask:
+      name: "${batterypack0} alarm event 6 bitmask"
+      disabled_by_default: true
+    alarm_event7_bitmask:
+      name: "${batterypack0} alarm event 7 bitmask"
+      disabled_by_default: true
+    alarm_event8_bitmask:
+      name: "${batterypack0} alarm event 8 bitmask"
+      disabled_by_default: true
+    balancing_bitmask:
+      name: "${batterypack0} balancing bitmask"
+      disabled_by_default: true
+    disconnection_bitmask:
+      name: "${batterypack0} disconnection bitmask"
+      disabled_by_default: true
+    system_status_bitmask:
+      name: "${batterypack0} system status bitmask"
+      disabled_by_default: true
+  
+  - platform: seplos_bms
+    seplos_bms_id: batterypack1
+    min_cell_voltage:
+      name: "${batterypack1} min cell voltage"
+    max_cell_voltage:
+      name: "${batterypack1} max cell voltage"
+    min_voltage_cell:
+      name: "${batterypack1} min voltage cell"
+    max_voltage_cell:
+      name: "${batterypack1} max voltage cell"
+    delta_cell_voltage:
+      name: "${batterypack1} delta cell voltage"
+    average_cell_voltage:
+      name: "${batterypack1} average cell voltage"
+    cell_voltage_1:
+      name: "${batterypack1} cell voltage 1"
+    cell_voltage_2:
+      name: "${batterypack1} cell voltage 2"
+    cell_voltage_3:
+      name: "${batterypack1} cell voltage 3"
+    cell_voltage_4:
+      name: "${batterypack1} cell voltage 4"
+    cell_voltage_5:
+      name: "${batterypack1} cell voltage 5"
+    cell_voltage_6:
+      name: "${batterypack1} cell voltage 6"
+    cell_voltage_7:
+      name: "${batterypack1} cell voltage 7"
+    cell_voltage_8:
+      name: "${batterypack1} cell voltage 8"
+    cell_voltage_9:
+      name: "${batterypack1} cell voltage 9"
+    cell_voltage_10:
+      name: "${batterypack1} cell voltage 10"
+    cell_voltage_11:
+      name: "${batterypack1} cell voltage 11"
+    cell_voltage_12:
+      name: "${batterypack1} cell voltage 12"
+    cell_voltage_13:
+      name: "${batterypack1} cell voltage 13"
+    cell_voltage_14:
+      name: "${batterypack1} cell voltage 14"
+    cell_voltage_15:
+      name: "${batterypack1} cell voltage 15"
+    cell_voltage_16:
+      name: "${batterypack1} cell voltage 16"
+    temperature_1:
+      name: "${batterypack1} temperature 1"
+    temperature_2:
+      name: "${batterypack1} temperature 2"
+    temperature_3:
+      name: "${batterypack1} temperature 3"
+    temperature_4:
+      name: "${batterypack1} temperature 4"
+    temperature_5:
+      name: "${batterypack1} environment temperature"
+    temperature_6:
+      name: "${batterypack1} mosfet temperature"
+    total_voltage:
+      name: "${batterypack1} total voltage"
+    current:
+      name: "${batterypack1} current"
+    power:
+      name: "${batterypack1} power"
+    charging_power:
+      name: "${batterypack1} charging power"
+    discharging_power:
+      name: "${batterypack1} discharging power"
+    residual_capacity:
+      name: "${batterypack1} residual capacity"
+    battery_capacity:
+      name: "${batterypack1} battery capacity"
+    rated_capacity:
+      name: "${batterypack1} rated capacity"
+    state_of_charge:
+      name: "${batterypack1} state of charge"
+    charging_cycles:
+      name: "${batterypack1} charging cycles"
+    state_of_health:
+      name: "${batterypack1} state of health"
+    port_voltage:
+      name: "${batterypack1} port voltage"
+    alarm_event1_bitmask:
+      name: "${batterypack1} alarm event 1 bitmask"
+      disabled_by_default: true
+    alarm_event2_bitmask:
+      name: "${batterypack1} alarm event 2 bitmask"
+      disabled_by_default: true
+    alarm_event3_bitmask:
+      name: "${batterypack1} alarm event 3 bitmask"
+      disabled_by_default: true
+    alarm_event4_bitmask:
+      name: "${batterypack1} alarm event 4 bitmask"
+      disabled_by_default: true
+    alarm_event5_bitmask:
+      name: "${batterypack1} alarm event 5 bitmask"
+      disabled_by_default: true
+    alarm_event6_bitmask:
+      name: "${batterypack1} alarm event 6 bitmask"
+      disabled_by_default: true
+    alarm_event7_bitmask:
+      name: "${batterypack1} alarm event 7 bitmask"
+      disabled_by_default: true
+    alarm_event8_bitmask:
+      name: "${batterypack1} alarm event 8 bitmask"
+      disabled_by_default: true
+    balancing_bitmask:
+      name: "${batterypack1} balancing bitmask"
+      disabled_by_default: true
+    disconnection_bitmask:
+      name: "${batterypack1} disconnection bitmask"
+      disabled_by_default: true
+    system_status_bitmask:
+      name: "${batterypack1} system status bitmask"
+      disabled_by_default: true

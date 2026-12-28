@@ -1,0 +1,109 @@
+switch:
+  - platform: template
+    name: "Battery Life enabled"
+    id: batterylife_enabled
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+    icon: "mdi:toggle-switch"
+  
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}_Solar_sell
+    register_type: holding
+    address: 145
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Grid_Charge
+    register_type: holding
+    address: 130
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Advanced peak shaving and valley filling function enabled
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time of Use 
+    id: ${device_type}_Time_of_Use
+    register_type: holding
+    address: 146
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 1 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 1 charge enable
+    register_type: holding
+    address: 172
+    bitmask: 1   # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 2 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 2 charge enable
+    register_type: holding
+    address: 173
+    bitmask: 1    # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 3 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 3 charge enable
+    register_type: holding
+    address: 174
+    bitmask: 1    # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 4 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 4 charge enable
+    register_type: holding
+    address: 175
+    bitmask: 1    # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 5 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 5 charge enable
+    register_type: holding
+    address: 176
+    bitmask: 1    # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller  # Time point 6 charge enable - grid charging enable
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Time point 6 charge enable
+    register_type: holding
+    address: 177
+    bitmask: 1    # 2 hvis man ønsker Gen charging enabel i sted for.
+    entity_category: config
+    icon: "mdi:toggle-switch"
+
+  - platform: modbus_controller
+    use_write_multiple: true
+    modbus_controller_id: ${modbus_controller_id}
+    name: ${device_type}-Power Off-On
+    register_type: holding
+    address: 80
+    bitmask: 1
+    entity_category: config
+    icon: "mdi:toggle-switch"
