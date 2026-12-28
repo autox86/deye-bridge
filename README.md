@@ -15,8 +15,26 @@ It solves three jobs at once:
 
 ---
 
+## Web Server v3 interface
+
+These screenshots show the built-in ESPHome Web Server v3 (port 80) with this configuration
+running on ESPHome 2026.12.2. The interface is split into the custom groups **Akku 1**,
+**Akku 2**, **Deye**, **Diagnostics** and **System**, while all configuration controls remain
+in the automatic **Configuration** group.
+
+| Configuration | Akku 1 | Akku 2 |
+|:---:|:---:|:---:|
+| <a href="assets/ui-configuration.png"><img src="assets/ui-configuration.png" width="260" alt="Web Server Configuration group"></a> | <a href="assets/ui-akku1.png"><img src="assets/ui-akku1.png" width="260" alt="Web Server Akku 1 group (Amy-Bat)"></a> | <a href="assets/ui-akku2.png"><img src="assets/ui-akku2.png" width="260" alt="Web Server Akku 2 group (Eel-Bat)"></a> |
+
+| Deye | Diagnostics | System |
+|:---:|:---:|:---:|
+| <a href="assets/ui-deye.png"><img src="assets/ui-deye.png" width="260" alt="Web Server Deye group"></a> | <a href="assets/ui-diagnostics.png"><img src="assets/ui-diagnostics.png" width="260" alt="Web Server Diagnostics group"></a> | <a href="assets/ui-system.png"><img src="assets/ui-system.png" width="260" alt="Web Server System group"></a> |
+
+---
+
 ## Table of Contents
 
+- [Web Server v3 interface](#web-server-v3-interface)
 - [1. What this project does](#1-what-this-project-does)
 - [2. Beginner concepts](#2-beginner-concepts)
 - [3. Why the wiring differs from the original bagges project](#3-why-the-wiring-differs-from-the-original-bagges-project)
@@ -117,13 +135,46 @@ This is why the wiring must be adjusted:
 
 ## 4. Modified wiring diagram
 
-The diagram below is a simplified drawing of the modified setup with the bagges hardware. Replace `assets/wiring-multipack-seplos.svg` with your own photo/diagram if you like.
+The diagram below is the **wiring sample from privatecoder’s repository**
+([source](https://github.com/privatecoder/seplos-mqtt-remote-rs485#wiring-sample)). It shows the
+multi-pack wiring with a two-channel RS485 gateway (a Waveshare ESP32-S3-RS485-2CH in the
+drawing); the same bus separation applies to the bagges hardware: Deye Modbus RS485 on one
+channel, the Seplos multi-pack RS485 bus (pins `1/8`, `2/7`, `3/6` of each pack’s CAN RJ45) on
+the other channel, and the CAN pair (`4/5`) kept separate for inverter↔BMS CAN.
 
 <p align="center">
   <picture>
-    <img src="assets/wiring-multipack-seplos.svg" alt="Modified bagges hardware wiring for multi-pack Seplos V2 / 10E" width="100%">
+    <img src="assets/privatecoder-wiring-multipack-seplos.png" alt="Privatecoder wiring sample for multi-pack Seplos V2 / 10E with Deye inverter and two-channel RS485 gateway" width="100%">
   </picture>
 </p>
+
+> Image: privatecoder — https://github.com/privatecoder/seplos-mqtt-remote-rs485#wiring-sample
+> (local copy: `assets/privatecoder-wiring-multipack-seplos.png`).
+
+### Example wiring with the original bagges hardware
+
+This is an example of how to wire the **original bagges ESP32 bridge PCB** for multi-pack
+Seplos operation. It applies the same privatecoder findings to the bagges board:
+
+- **Yellow** wires: Deye BMS/Modbus RS485 port to the bagges board’s **Deye RS485** RJ45.
+- **Magenta / “Baud 9600”** lines: shared multi-pack RS485 bus (pins `1/8` B, `2/7` A,
+  `3/6` GND of each pack’s **CAN RJ45**) to the bagges board’s **Seplos RS485** RJ45.
+- **Orange “Intra-Pack RS485”** links: inter-pack connection between the Seplos packs.
+- **Blue / green** wires: CAN/GND connections; keep CAN-H/CAN-L (`4/5`) separate from the
+  RS485 pair (`1/8`, `2/7`).
+
+The exact pin assignment and color coding on your board/cables may vary; always verify
+against the CAN-port pinout table above and your bagges PCB revision. Do not connect the
+normal single-pack RS485 port and this multi-pack bus at the same time.
+
+<p align="center">
+  <picture>
+    <img src="assets/bagges-wiring-multipack-seplos.png" alt="Example wiring of the original bagges ESP32 bridge PCB for multi-pack Seplos V2 / 10E with Deye inverter" width="100%">
+  </picture>
+</p>
+
+> Example diagram for the original bagges hardware (provided in this repository as
+> `assets/bagges-wiring-multipack-seplos.png`).
 
 ### Exact pin summary
 
@@ -455,7 +506,16 @@ deye-bridge/
 │   ├── time.yaml                 # SNTP time + nightly Battery Life automation
 │   └── scripts.yaml              # Validates and writes Timer start times to Modbus
 ├── assets/
-│   └── wiring-multipack-seplos.svg
+│   ├── bagges-wiring-multipack-seplos.png
+│   ├── privatecoder-wiring-multipack-seplos.png
+│   ├── ui-akku1.png
+│   ├── ui-akku2.png
+│   ├── ui-configuration.png
+│   ├── ui-deye.png
+│   ├── ui-diagnostics.png
+│   └── ui-system.png
+├── add. infos/
+│   └── Seplos BMS GuideV2.pdf
 ├── .gitignore
 └── secrets.yaml -> ../secrets.yaml (ignored symlink for local development)
 ```
@@ -466,11 +526,10 @@ deye-bridge/
   https://github.com/klatremis/esphome-for-deye
 - **Seplos BMS component/configuration** is based on the work of **syssi**:
   https://github.com/syssi/esphome-seplos-bms
-- This repository uses the fork `autox86/esphome-seplos-bms` as external component source (currently synced with upstream syssi and including multi-pack alarm-frame support). The source is configured in `deye-bridge.yaml`:
+- This repository uses the upstream `syssi/esphome-seplos-bms` repository as external component source (including multi-pack alarm-frame support). The source is configured in `deye-bridge.yaml`:
 
 ```yaml
-external_components_source: github://autox86/esphome-seplos-bms@main
-# external_components_source: github://syssi/esphome-seplos-bms@main # upstream alternative
+external_components_source: github://syssi/esphome-seplos-bms@main
 ```
 
 At compile time ESPHome downloads the external component from GitHub, so the build machine needs internet access (or you can vendor the component locally).
@@ -534,7 +593,7 @@ Open `deye-bridge.yaml` and adjust the substitutions at the top if needed:
 | `modbus_update_interval` | `10s` | Polling interval of the primary Deye controller. |
 | `modbus_turnaround_time` | `100ms` | Pause between Modbus requests (prevents bus contention and gives the inverter time to answer). |
 | `modbus_controller_id` | `sun12k` | Internal ID prefix for Deye controllers. |
-| `external_components_source` | `github://autox86/esphome-seplos-bms@main` | Seplos component source. |
+| `external_components_source` | `github://syssi/esphome-seplos-bms@main` | Seplos component source. |
 | `domain` | `!secret domain_iot` | Domain suffix used for `wifi_address`. |
 | `wifi_address` | `${device_name}${domain}` | Address/domain override used by `wifi.use_address`. |
 
@@ -778,7 +837,7 @@ The Seplos external component requests alarm frames (`0x44`) alternately with te
 - raw bitmask sensors for automation/debugging
 - offline detection and tests for 15S/16S frames
 
-The component comes from the synced fork `autox86/esphome-seplos-bms`; the upstream project is `syssi/esphome-seplos-bms`.
+The component comes from the upstream project `syssi/esphome-seplos-bms`.
 
 ### 9.9 Battery Life automation
 
@@ -1176,7 +1235,7 @@ The local patched front-end (`www_v3_patched.js`) and the `js_url: ""` setting a
 - **Multi-pack Seplos RS485 wiring findings:** privatecoder — https://github.com/privatecoder/seplos-mqtt-remote-rs485
 - **Deye ESPHome configuration inspiration:** klatremis — https://github.com/klatremis/esphome-for-deye
 - **Seplos BMS ESPHome component:** syssi — https://github.com/syssi/esphome-seplos-bms
-- **This repository:** `autox86/deye-bridge` (ESPHome configuration; external component from `autox86/esphome-seplos-bms`)
+- **This repository:** `autox86/deye-bridge` (ESPHome configuration; external component from `syssi/esphome-seplos-bms`)
 
 ### Safety and disclaimer
 

@@ -11,8 +11,7 @@ substitutions:
   #settings_skipped_updates: "10"
   modbus_turnaround_time: "100ms"
   modbus_controller_id: sun12k
-  external_components_source: github://autox86/esphome-seplos-bms@main
-  #external_components_source: github://syssi/esphome-seplos-bms@main # upstream
+  external_components_source: github://syssi/esphome-seplos-bms@main
 
   #domain: domain_local / domain_iot / domain_pidri
   domain: !secret domain_iot
