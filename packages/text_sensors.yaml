@@ -17,6 +17,9 @@ text_sensor:
         default: return std::string("----");
         }
       return std::string("----");
+    icon: "mdi:engine"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: modbus_controller
     modbus_controller_id: ${modbus_controller_id}
@@ -37,28 +40,55 @@ text_sensor:
         default: return std::string("----");
       }
       return x;
+    icon: "mdi:state-machine"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: seplos_bms
     seplos_bms_id: batterypack0
     errors:
       name: "${batterypack0} errors"
+      icon: "mdi:alert-circle-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     warning:
       name: "${batterypack0} warning"
+      icon: "mdi:alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     protection:
       name: "${batterypack0} protection"
+      icon: "mdi:shield-alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     system_fault:
       name: "${batterypack0} system fault"
+      icon: "mdi:alert-octagon-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
 
   - platform: seplos_bms
     seplos_bms_id: batterypack1
     errors:
       name: "${batterypack1} errors"
+      icon: "mdi:alert-circle-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     warning:
       name: "${batterypack1} warning"
+      icon: "mdi:alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     protection:
       name: "${batterypack1} protection"
+      icon: "mdi:shield-alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     system_fault:
       name: "${batterypack1} system fault"
+      icon: "mdi:alert-octagon-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
 
 #  - platform: modbus_controller
 #    modbus_controller_id: ${modbus_controller_id}

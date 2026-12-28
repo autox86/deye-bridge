@@ -126,30 +126,21 @@ web_server:
   js_url: ""
   js_include: deye-bridge/base/www_v3_patched.js
   sorting_groups:
-    - id: grp_status
-      name: "Status"
+    - id: grp_akku1
+      name: "Akku 1"
+      sorting_weight: 10
+    - id: grp_akku2
+      name: "Akku 2"
+      sorting_weight: 20
+    - id: grp_deye
+      name: "Deye"
+      sorting_weight: 30
+    - id: grp_diagnostics
+      name: "Diagnostics"
       sorting_weight: 40
-    - id: grp_control
-      name: "Steuerung"
-      sorting_weight: 50
-    - id: grp_sensors
-      name: "Sensoren"
-      sorting_weight: 60
-    - id: grp_timer
-      name: "Timer"
-      sorting_weight: 80
-    - id: grp_error
-      name: "Fehler/Status"
-      sorting_weight: 90
-    - id: grp_config
-      name: "Konfiguration"
-      sorting_weight: 100
     - id: grp_system
       name: "System"
-      sorting_weight: 120
-    - id: grp_debug
-      name: "Diagnostik + Testing only (Gefährlich kaum Sicherheiten!)"
-      sorting_weight: 140
+      sorting_weight: 50
 
 script:
   - id: script_factory_reset_arm

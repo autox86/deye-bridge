@@ -6,6 +6,9 @@ binary_sensor:
     register_type: holding
     address: 552
     bitmask: 0x1
+    icon: "mdi:power-plug"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: modbus_controller
     modbus_controller_id: ${modbus_controller_id}
@@ -14,6 +17,9 @@ binary_sensor:
     register_type: holding
     address: 552
     bitmask: 0x2
+    icon: "mdi:home-lightning-bolt"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: modbus_controller
     modbus_controller_id: ${modbus_controller_id}
@@ -22,6 +28,9 @@ binary_sensor:
     register_type: holding
     address: 552
     bitmask: 0x4
+    icon: "mdi:transmission-tower"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: modbus_controller
     modbus_controller_id: ${modbus_controller_id}
@@ -30,6 +39,9 @@ binary_sensor:
     register_type: holding
     address: 552
     bitmask: 0x8
+    icon: "mdi:engine"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: modbus_controller
     modbus_controller_id: ${modbus_controller_id}
@@ -38,53 +50,122 @@ binary_sensor:
     register_type: holding
     address: 551
     bitmask: 0x1
+    icon: "mdi:power-standby"
+    web_server:
+      sorting_group_id: grp_deye
 
   - platform: seplos_bms
     seplos_bms_id: batterypack0
     online_status:
       name: "${batterypack0} online status"
+      icon: "mdi:lan-connect"
+      web_server:
+        sorting_group_id: grp_diagnostics
     charging:
       name: "${batterypack0} charging"
+      icon: "mdi:battery-charging"
+      web_server:
+        sorting_group_id: grp_diagnostics
     discharging:
       name: "${batterypack0} discharging"
+      icon: "mdi:power-plug"
+      web_server:
+        sorting_group_id: grp_diagnostics
     warning:
       name: "${batterypack0} warning"
+      icon: "mdi:alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     protection:
       name: "${batterypack0} protection"
+      icon: "mdi:shield-alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     system_fault:
       name: "${batterypack0} system fault"
+      icon: "mdi:alert-octagon-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     voltage_protection:
       name: "${batterypack0} voltage protection"
+      icon: "mdi:flash-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     temperature_protection:
       name: "${batterypack0} temperature protection"
+      icon: "mdi:thermometer-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     current_protection:
       name: "${batterypack0} current protection"
+      icon: "mdi:current-ac"
+      web_server:
+        sorting_group_id: grp_diagnostics
     soc_protection:
       name: "${batterypack0} soc protection"
+      icon: "mdi:battery-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     balancing:
       name: "${batterypack0} balancing"
+      icon: "mdi:scale-balance"
+      web_server:
+        sorting_group_id: grp_diagnostics
 
   - platform: seplos_bms
     seplos_bms_id: batterypack1
     online_status:
       name: "${batterypack1} online status"
+      icon: "mdi:lan-connect"
+      web_server:
+        sorting_group_id: grp_diagnostics
     charging:
       name: "${batterypack1} charging"
+      icon: "mdi:battery-charging"
+      web_server:
+        sorting_group_id: grp_diagnostics
     discharging:
       name: "${batterypack1} discharging"
+      icon: "mdi:power-plug"
+      web_server:
+        sorting_group_id: grp_diagnostics
     warning:
       name: "${batterypack1} warning"
+      icon: "mdi:alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     protection:
       name: "${batterypack1} protection"
+      icon: "mdi:shield-alert-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     system_fault:
       name: "${batterypack1} system fault"
+      icon: "mdi:alert-octagon-outline"
+      web_server:
+        sorting_group_id: grp_diagnostics
     voltage_protection:
       name: "${batterypack1} voltage protection"
+      icon: "mdi:flash-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     temperature_protection:
       name: "${batterypack1} temperature protection"
+      icon: "mdi:thermometer-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     current_protection:
       name: "${batterypack1} current protection"
+      icon: "mdi:current-ac"
+      web_server:
+        sorting_group_id: grp_diagnostics
     soc_protection:
       name: "${batterypack1} soc protection"
+      icon: "mdi:battery-alert"
+      web_server:
+        sorting_group_id: grp_diagnostics
     balancing:
       name: "${batterypack1} balancing"
+      icon: "mdi:scale-balance"
+      web_server:
+        sorting_group_id: grp_diagnostics

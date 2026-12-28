@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+    <style>
+      .box { fill: #f7f9fc; stroke: #334155; stroke-width: 2; rx: 8; }
+      .pack { fill: #eef2f7; stroke: #334155; stroke-width: 2; rx: 8; }
+      .title { font-size: 18px; font-weight: bold; fill: #0f172a; }
+      .label { fill: #0f172a; }
+      .small { font-size: 13px; fill: #334155; }
+      .mono { font-family: monospace; font-size: 13px; fill: #0f172a; }
+      .yellow { stroke: #eab308; stroke-width: 4; fill: none; }
+      .pink { stroke: #db2777; stroke-width: 4; fill: none; }
+      .orange { stroke: #ea580c; stroke-width: 4; fill: none; }
+      .blue { stroke: #2563eb; stroke-width: 4; fill: none; }
+      .green { stroke: #16a34a; stroke-width: 4; fill: none; }
+      .note { fill: #fff7ed; stroke: #fb923c; stroke-width: 1.5; rx: 6; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="820" fill="#ffffff"/>
+  <text x="30" y="35" class="title">Multi-pack Seplos V2/V16 (10E) wiring with the bagges Deye ESP32 bridge</text>
+  <text x="30" y="57" class="small">Conceptual diagram: ESP32 reads Deye via Modbus RS485 and reads every Seplos pack via the separate RS485 pair on the packs' CAN RJ45 ports.</text>
+
+  <!-- Deye -->
+  <rect x="40" y="95" width="250" height="170" class="box"/>
+  <text x="60" y="125" class="title">Deye SUN-12K</text>
+  <text x="60" y="148" class="small">Advanced Function: Slave</text>
+  <text x="60" y="168" class="small">Modbus SN: 01, 9600 baud</text>
+  <text x="60" y="200" class="small">BMS / Modbus RS485 RJ45</text>
+  <text x="60" y="222" class="mono">A, B, GND</text>
+
+  <!-- ESP / bagges board -->
+  <rect x="40" y="430" width="300" height="300" class="box"/>
+  <text x="60" y="462" class="title">ESP32 (bagges PCB)</text>
+  <text x="60" y="486" class="small">ESPHome 2026.12.2 · ESP-IDF</text>
+  <rect x="60" y="505" width="260" height="62" rx="6" fill="#fefce8" stroke="#eab308"/>
+  <text x="75" y="528" class="label">UART Deye / Modbus (RS485 #1)</text>
+  <text x="75" y="548" class="mono">TX GPIO17 · RX GPIO16 · 9600 8N1</text>
+  <rect x="60" y="585" width="260" height="62" rx="6" fill="#fdf2f8" stroke="#db2777"/>
+  <text x="75" y="608" class="label">UART Seplos multi-pack (RS485 #2)</text>
+  <text x="75" y="628" class="mono">TX GPIO27 · RX GPIO26 · 9600 8N1</text>
+  <text x="60" y="678" class="small">Modbus controller: 0x01 (sun12k, 10 s)</text>
+  <text x="60" y="698" class="small">Slow controller: 0x01 (sun12k_slow, 50 s)</text>
+
+  <!-- Packs -->
+  <rect x="760" y="105" width="360" height="125" class="pack"/>
+  <text x="780" y="135" class="title">Seplos pack 0 — Master (0x00)</text>
+  <text x="780" y="158" class="small">Amy-Bat · DIP 8..1: off off off on off off off off</text>
+  <text x="780" y="180" class="mono">CAN RJ45: 1/8 B · 2/7 A · 3/6 GND · 4/5 CAN-H/L</text>
+  <text x="780" y="204" class="small">Group: Akku 1 · Diagnostics</text>
+
+  <rect x="760" y="265" width="360" height="125" class="pack"/>
+  <text x="780" y="295" class="title">Seplos pack 1 — Slave 1 (0x01)</text>
+  <text x="780" y="318" class="small">Eel-Bat · DIP 8..1: off off off off off off off on</text>
+  <text x="780" y="340" class="mono">CAN RJ45: 1/8 B · 2/7 A · 3/6 GND · 4/5 CAN-H/L</text>
+  <text x="780" y="364" class="small">Group: Akku 2 · Diagnostics</text>
+
+  <rect x="760" y="425" width="360" height="125" class="pack" stroke-dasharray="8 5"/>
+  <text x="780" y="455" class="title">Seplos pack 2+ — Slave 2 (0x02) …</text>
+  <text x="780" y="478" class="small">Optional extension. Add a seplos_bms block and entities per pack.</text>
+  <text x="780" y="500" class="mono">CAN RJ45: 1/8 B · 2/7 A · 3/6 GND · 4/5 CAN-H/L</text>
+  <text x="780" y="524" class="small">Each additional pack has its own DIP address.</text>
+
+  <!-- Deye RS485 line (yellow) -->
+  <path d="M 290 215 L 330 215 L 330 535 L 320 535" class="yellow"/>
+  <text x="340" y="300" class="label" fill="#a16207">Deye Modbus RS485 (yellow)</text>
+  <text x="340" y="320" class="small">Deye BMS/Modbus port ↔ ESP RS485 #1</text>
+
+  <!-- Seplos RS485 bus (pink) -->
+  <path d="M 320 616 L 560 616 L 560 350 L 760 350" class="pink"/>
+  <path d="M 560 350 L 560 190 L 760 190" class="pink"/>
+  <path d="M 560 350 L 560 490 L 760 490" class="pink"/>
+  <circle cx="560" cy="190" r="6" fill="#db2777"/>
+  <circle cx="560" cy="350" r="6" fill="#db2777"/>
+  <circle cx="560" cy="490" r="6" fill="#db2777"/>
+  <text x="585" y="590" class="label" fill="#9d174d">Seplos multi-pack RS485 bus (magenta), 9600 baud</text>
+  <text x="585" y="610" class="small">Share pins 1/8 (B), 2/7 (A) and 3/6 (GND) of each pack's CAN RJ45.</text>
+  <text x="585" y="630" class="small">Use the privatecoder splitter/Y-cable method to separate CAN from RS485 at the master port.</text>
+
+  <!-- Intra pack orange link / CAN pair -->
+  <path d="M 1110 230 L 1150 230 L 1150 300 L 1110 300" class="orange"/>
+  <path d="M 1130 390 L 1130 425" class="orange"/>
+  <path d="M 1110 385 L 1150 385 L 1150 450 L 1110 450" class="orange"/>
+  <text x="925" y="565" class="label" fill="#c2410c">Orange: pack-to-pack / CAN side</text>
+  <text x="925" y="585" class="small">Keep CAN-H/L (pins 4/5) separate from the RS485 pair.</text>
+
+  <!-- Note box -->
+  <rect x="40" y="90" width="0" height="0"/>
+  <rect x="390" y="690" width="730" height="95" class="note"/>
+  <text x="410" y="718" class="title" font-size="16">Important for multi-pack operation</text>
+  <text x="410" y="742" class="small">• The standard RS485 port on the master does not expose all packs individually. Use the RS485 pins on the CAN RJ45 ports as found by privatecoder.</text>
+  <text x="410" y="762" class="small">• Do not connect the old single-pack RS485 wiring and the new multi-pack bus at the same time.</text>
+  <text x="410" y="782" class="small">• 120 Ω termination is required at both physical ends of each RS485 bus. Refer to the text below and privatecoder's repository for cable details.</text>
+
+  <text x="30" y="805" class="small">Sources: bagges/deye-esp32-bridge (hardware) · privatecoder/seplos-mqtt-remote-rs485 (multi-pack wiring) · syssi/esphome-seplos-bms (software)</text>
+</svg>
