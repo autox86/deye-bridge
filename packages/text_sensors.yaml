@@ -52,17 +52,17 @@ text_sensor:
       web_server:
         sorting_group_id: grp_diagnostics
     warning:
-      name: "${batterypack0} warning"
+      name: "${batterypack0} warning text"
       icon: "mdi:alert-outline"
       web_server:
         sorting_group_id: grp_diagnostics
     protection:
-      name: "${batterypack0} protection"
+      name: "${batterypack0} protection text"
       icon: "mdi:shield-alert-outline"
       web_server:
         sorting_group_id: grp_diagnostics
     system_fault:
-      name: "${batterypack0} system fault"
+      name: "${batterypack0} system fault text"
       icon: "mdi:alert-octagon-outline"
       web_server:
         sorting_group_id: grp_diagnostics
@@ -75,17 +75,17 @@ text_sensor:
       web_server:
         sorting_group_id: grp_diagnostics
     warning:
-      name: "${batterypack1} warning"
+      name: "${batterypack1} warning text"
       icon: "mdi:alert-outline"
       web_server:
         sorting_group_id: grp_diagnostics
     protection:
-      name: "${batterypack1} protection"
+      name: "${batterypack1} protection text"
       icon: "mdi:shield-alert-outline"
       web_server:
         sorting_group_id: grp_diagnostics
     system_fault:
-      name: "${batterypack1} system fault"
+      name: "${batterypack1} system fault text"
       icon: "mdi:alert-octagon-outline"
       web_server:
         sorting_group_id: grp_diagnostics
