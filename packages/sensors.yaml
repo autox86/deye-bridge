@@ -1024,7 +1024,7 @@ sensor:
         sorting_group_id: grp_diagnostics
     alarm_event2_bitmask:
       name: "${batterypack0} alarm event 2 bitmask"
-      disabled_by_default: true
+      disabled_by_default: true 
       icon: "mdi:alert-circle"
       web_server:
         sorting_group_id: grp_diagnostics
