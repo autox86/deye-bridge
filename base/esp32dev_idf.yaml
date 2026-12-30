@@ -168,6 +168,13 @@ script:
             ESP_LOGI("portal", "Portal-Timeout: WiFi verbunden, kein Neustart");
           }
 
+  - id: script_save_changes
+    mode: restart
+    then:
+      - delay: 3s
+      - lambda: |
+          global_preferences->sync();
+
 button:
   - platform: restart
     id: restart_button
