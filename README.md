@@ -1100,19 +1100,19 @@ Text sensors join active messages from the Seplos alarm frame with `; `.
 
 These sensors are `disabled_by_default: true` because they are raw diagnostic values. Enable them in Home Assistant if you need bit-level automation/debugging.
 
-| Entity suffix | Meaning |
-|---|---|
-| `<pack> alarm event 1 bitmask` | Hardware faults (voltage/temperature/current sensor, key switch, cell voltage difference, charge/discharge/current-limit switch faults). |
-| `<pack> alarm event 2 bitmask` | Cell and pack voltage alarms/protections. |
-| `<pack> alarm event 3 bitmask` | Cell/pack charge and discharge temperature alarms/protections. |
-| `<pack> alarm event 4 bitmask` | Environment/MOSFET temperature alarms/protections, cell low-temperature heating, secondary trip protection. |
-| `<pack> alarm event 5 bitmask` | Charge/discharge overcurrent alarms/protections, transient overcurrent, output short circuit, lockouts. |
-| `<pack> alarm event 6 bitmask` | Charge high-voltage protection, intermittent recharge waiting, residual capacity alarm/protection, cell low-voltage charge prohibition, reverse polarity, output connection fault. |
-| `<pack> alarm event 7 bitmask` | Automatic/manual charging waiting states. |
-| `<pack> alarm event 8 bitmask` | EEPROM storage, RTC, voltage/current/zero calibration, calendar synchronization faults. |
-| `<pack> balancing bitmask` | Per-cell balancing state bits. |
-| `<pack> disconnection bitmask` | Disconnection status bits reported in the alarm frame. |
-| `<pack> system status bitmask` | System status bits reported in the alarm frame. |
+| Entity suffix | Meaning | Written to text sensors |
+|---|---|---|
+| `<pack> alarm event 1 bitmask` | Hardware faults (voltage/temperature/current sensor, key switch, cell voltage difference, charge/discharge/current-limit switch faults). | `<pack> errors`, `<pack> system fault text` |
+| `<pack> alarm event 2 bitmask` | Cell and pack voltage alarms/protections. | `<pack> errors`, `<pack> warning text` (alarm bits), `<pack> protection text` (protection bits) |
+| `<pack> alarm event 3 bitmask` | Cell/pack charge and discharge temperature alarms/protections. | `<pack> errors`, `<pack> warning text` (alarm bits), `<pack> protection text` (protection bits) |
+| `<pack> alarm event 4 bitmask` | Environment/MOSFET temperature alarms/protections, cell low-temperature heating, secondary trip protection. | `<pack> errors`, `<pack> warning text` (alarm bits), `<pack> protection text` (protection bits); heating bit only `<pack> errors` |
+| `<pack> alarm event 5 bitmask` | Charge/discharge overcurrent alarms/protections, transient overcurrent, output short circuit, lockouts. | `<pack> errors`, `<pack> warning text` (alarm bits), `<pack> protection text` (protection bits) |
+| `<pack> alarm event 6 bitmask` | Charge high-voltage protection, intermittent recharge waiting, residual capacity alarm/protection, cell low-voltage charge prohibition, reverse polarity, output connection fault. | `<pack> errors`, `<pack> warning text` (residual capacity alarm), `<pack> protection text` (protection bits), `<pack> system fault text` (output connection fault); recharge waiting only `<pack> errors` |
+| `<pack> alarm event 7 bitmask` | Automatic/manual charging waiting states. | `<pack> errors` only |
+| `<pack> alarm event 8 bitmask` | EEPROM storage, RTC, voltage/current/zero calibration, calendar synchronization faults. | `<pack> errors`, `<pack> system fault text` |
+| `<pack> balancing bitmask` | Per-cell balancing state bits. | — |
+| `<pack> disconnection bitmask` | Disconnection status bits reported in the alarm frame. | — |
+| `<pack> system status bitmask` | System status bits reported in the alarm frame. | — |
 
 The decoded binary/text entities above are usually much easier to use than these raw masks. The component still documents the full bit meanings in `syssi/esphome-seplos-bms` (`components/seplos_bms/seplos_bms.cpp`, Table 13).
 
